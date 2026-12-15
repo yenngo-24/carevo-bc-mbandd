@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carevo | Staff Dashboard</title>
+  <style>
+    :root { font-family: Segoe UI, Arial, sans-serif; color: #17243a; background: #f4f7fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #122744; color: white; padding: 23px max(24px, calc((100% - 1100px)/2)); }
+    header .brand { font-weight: 800; font-size: 23px; letter-spacing: .2px; }
+    header .subtitle { font-size: 13px; color: #c2d2e7; margin-top: 4px; }
+    main { max-width: 1100px; margin: 32px auto; padding: 0 22px; }
+    .topline { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: 25px; margin: 0 0 6px; }
+    .muted { color: #617089; font-size: 13px; }
+    .live { color: #186e57; background: #e8f6ef; border-radius: 99px; padding: 9px 13px; font-weight: 600; font-size: 12px; }
+    .metrics { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0; }
+    .metric { background: white; padding: 18px 24px; border-radius: 12px; border: 1px solid #e2e8f1; min-width: 180px; }
+    .metric b { font-size: 29px; display: block; margin-top: 4px; }
+    .section-title { font-size: 17px; font-weight: 700; margin: 25px 0 14px; }
+    /* Always visible near the top while calls are in progress. */
+    #attention[hidden] { display: none; }
+    .attention { position: sticky; top: 12px; z-index: 20; margin: 18px 0 6px; padding: 18px 20px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border: 2px solid #cd5e34;
+      border-left: 8px solid #cd5e34; border-radius: 13px; color: #6e2c13;
+      background: #fff3ed; box-shadow: 0 6px 22px rgba(76, 38, 16, .14); }
+    .attention.review { background: #fff8e9; color: #744a00; border-color: #d29a36; }
+    .attention-dot { color: #bb411d; font-size: 23px; line-height: 1; }
+    .attention.review .attention-dot { color: #b0781f; }
+    .attention-copy { flex: 1; min-width: 230px; }
+    .attention-copy strong { font-size: 16px; display: block; }
+    .attention-copy .attention-description { font-size: 13px; margin-top: 5px; line-height: 1.5; }
+    .attention-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .attention-actions button { border: none; border-radius: 8px; background: #122744; color: white;
+      padding: 11px 15px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .attention-actions button.secondary { background: white; border: 1px solid #c8a871; color: #674311; }
+    .attention-actions button[hidden] { display: none; }
+    .card.new { border: 2px solid #d29a36; box-shadow: 0 2px 15px rgba(189, 132, 35, .15); }
+    .section-title { scroll-margin-top: 130px; }
+    @media (max-width: 550px) { .attention { top: 6px; padding: 14px; } }
+    /* High-priority staff handoff, visible irrespective of scroll position. */
+    .handoff-overlay[hidden] { display: none; }
+    .handoff-overlay { position: fixed; inset: 0; z-index: 1000; padding: 18px;
+      background: rgba(15, 30, 53, .62); display: flex; align-items: center; justify-content: center; }
+    .handoff-dialog { width: min(540px, 100%); max-height: 90vh; overflow-y: auto; background: white;
+      padding: 28px; border-radius: 18px; box-shadow: 0 18px 60px rgba(0,0,0,.28); }
+    .handoff-dialog h2 { margin: 0 0 12px; font-size: 22px; }
+    .handoff-dialog .handoff-info { padding: 15px; background: #f4f7fb; border-radius: 10px; margin: 14px 0; }
+    .handoff-dialog .handoff-info p { margin: 8px 0; overflow-wrap: anywhere; }
+    .handoff-dialog .handoff-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .handoff-dialog .handoff-actions button { border: 0; border-radius: 9px; padding: 13px 17px; font: inherit;
+      font-weight: 700; cursor: pointer; }
+    .handoff-dialog .handoff-actions .answer { background: #146d52; color: white; }
+    .handoff-dialog .handoff-actions .later { background: #e9edf3; color: #17243a; }
+    .handoff-dialog button:disabled { opacity: .65; cursor: wait; }
+    .cards { display: grid; gap: 14px; }
+    .connect-button {background:#122744; color:white; border:0; border-radius:8px; padding:12px 18px; margin-top:15px; cursor:pointer; font-weight:700;}
+    .card { background: white; padding: 21px; border: 1px solid #e2e8f1; border-radius: 14px; box-shadow: 0 2px 12px rgba(28, 43, 68, .035); }
+    .card.active { border: 2px solid #4696ca; }
+    .card-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 10px; }
+    .name { font-weight: 750; font-size: 18px; }
+    .status { color: #845b19; background: #fff5df; padding: 6px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+    .status.active { color: #145a79; background: #e7f5fc; }
+    .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 17px; }
+    .label { color: #617089; text-transform: uppercase; font-weight: 700; font-size: 10px; letter-spacing: 0.6px; margin-bottom: 5px; }
+    .value { font-size: 14px; overflow-wrap: anywhere; }
+    .summary { margin-top: 17px; padding: 15px; background: #f6f8fc; border-radius: 9px; }
+    .empty { padding: 30px; background: white; border: 1px dashed #c4d0e0; border-radius: 12px; color: #617089; text-align: center; }
+    footer { font-size: 12px; color: #697890; margin-top: 25px; line-height: 1.6; }
+    @media (max-width: 550px) { .details { grid-template-columns: 1fr; } main { margin-top: 22px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Carevo</div>
+    <div class="subtitle">Staff dashboard · Fictional demo data only</div>
+  </header>
+  <main>
+    <div class="topline">
+      <div>
+        <h1>Incoming request overview</h1>
+        <div class="muted">Intake progress and completed records · Refreshes every 3 seconds</div>
+      </div>
+      <div class="live" id="connection">● Checking records</div>
+    </div>
+    <section id="attention" class="attention" role="status" aria-live="polite" hidden>
+      <span class="attention-dot" aria-hidden="true">●</span>
+      <div class="attention-copy">
+        <strong id="attention-title">Incoming call</strong>
+        <div id="attention-description" class="attention-description"></div>
+      </div>
+      <div class="attention-actions">
+        <button type="button" id="attention-view">View call</button>
+        <button type="button" id="attention-dismiss" class="secondary" hidden>Dismiss alert</button>
+      </div>
+    </section>
+    <div style="margin:10px 0"><button class="connect-button" id="staff-hangup" type="button" hidden>Hang up staff call</button><span id="staff-call-status" class="muted" style="margin-left:12px"></span></div>
+    <div class="metrics">
+      <div class="metric"><span class="muted">Calls being handled</span><b id="active-count">—</b></div>
+      <div class="metric"><span class="muted">Completed intake records</span><b id="completed-count">—</b></div>
+    </div>
+    <div class="section-title" id="live-heading">In-progress calls</div>
+    <div class="cards" id="active-records"><div class="empty">Loading…</div></div>
+    <div class="section-title" id="completed-heading">Completed intake records</div>
+    <div class="cards" id="completed-records"><div class="empty">Loading…</div></div>
+    <footer>DEMO ONLY: Fictional names and requests, never real patient or medical data. Progress updates after each Twilio speech-recognition step, not continuously word by word. This dashboard runs locally on port 5001. Browser handoff: connect from this local dashboard when a call is waiting. Set up the Twilio Voice SDK and account credentials first.</footer>
+  </main>
+  <div id="handoff-overlay" class="handoff-overlay" hidden>
+    <section id="handoff-dialog" class="handoff-dialog" role="dialog" aria-modal="true"
+             aria-labelledby="handoff-title" aria-describedby="handoff-description" tabindex="-1">
+      <h2 id="handoff-title">Incoming staff handoff</h2>
+      <p id="handoff-description">A caller is waiting for a staff member.</p>
+      <div class="handoff-info">
+        <p><strong>Caller:</strong> <span id="handoff-name"></span></p>
+        <p><strong>Language:</strong> <span id="handoff-language"></span></p>
+        <p><strong>Reason:</strong> <span id="handoff-reason"></span></p>
+        <p><strong>Preferred time:</strong> <span id="handoff-time"></span></p>
+      </div>
+      <div class="handoff-actions">
+        <button class="answer" id="handoff-answer" type="button">Connect to patient</button>
+        <button class="later" id="handoff-later" type="button">View dashboard instead</button>
+      </div>
+      <p id="handoff-modal-status" class="muted" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+  <script src="/static/twilio.min.js"></script>
+  <script>
+    let staffDevice = null;
+    let activeStaffCall = null;
+    let activePatientSid = null;
+    let connectingStaff = false;
+    let missingPatientPolls = 0;
+    let cleanupInProgress = false;
+    const staffHangup = document.getElementById('staff-hangup');
+    const staffCallStatus = document.getElementById('staff-call-status');
+
+    function clearStaffCall(call, reason = 'Staff call ended') {
+      if (cleanupInProgress) return;
+      // Ignore stale events from a previous connection.
+      if (call && activeStaffCall && activeStaffCall !== call) return;
+      cleanupInProgress = true;
+      const device = staffDevice;
+      activeStaffCall = null;
+      activePatientSid = null;
+      connectingStaff = false;
+      missingPatientPolls = 0;
+      staffDevice = null;
+      staffHangup.hidden = true;
+      staffCallStatus.textContent = reason;
+      try {
+        if (device) device.destroy();
+      } catch (error) { console.warn('Could not destroy staff device:', error); }
+      // Re-enable any call controls without requiring a page reload.
+      document.querySelectorAll('.connect-button').forEach(button => {
+        button.disabled = false;
+        button.textContent = 'Connect to patient';
+      });
+      if (typeof handoffConnecting !== 'undefined') handoffConnecting = false;
+      cleanupInProgress = false;
+    }
+
+    staffHangup.addEventListener('click', () => {
+      const call = activeStaffCall;
+      if (call) {
+        try { call.disconnect(); } finally { clearStaffCall(call); }
+      }
+    });
+
+    async function connectToPatient(callId, button) {
+      if (activeStaffCall || connectingStaff) {
+        staffCallStatus.textContent = 'Staff call already in progress';
+        return false;
+      }
+      if (!window.Twilio || !window.Twilio.Device) {
+        staffCallStatus.textContent = 'Voice SDK missing: /static/twilio.min.js';
+        return false;
+      }
+      connectingStaff = true;
+      button.disabled = true;
+      button.textContent = 'Connecting…';
+      let device = null;
+      try {
+        const res = await fetch('/api/staff/token', {cache:'no-store'});
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || 'Token not available');
+        device = new Twilio.Device(body.token, {logLevel: 'error'});
+        staffDevice = device;
+        // Device-level errors are also handled when no Call disconnect event fires.
+        device.on('error', error => {
+          console.warn('Twilio device error:', error);
+          if (staffDevice === device) clearStaffCall(null, 'Staff call error: ' + error.message);
+        });
+        const call = await device.connect({params: {patient_call_sid: callId}});
+        if (staffDevice !== device) {
+          try { call.disconnect(); } catch (_) { /* device already ended */ }
+          return false;
+        }
+        activeStaffCall = call;
+        activePatientSid = callId;
+        missingPatientPolls = 0;
+        staffHangup.hidden = false;
+        staffCallStatus.textContent = 'Staff connected to patient';
+        button.textContent = 'Hang up';
+        button.disabled = false;
+        call.on('disconnect', () => clearStaffCall(call));
+        call.on('cancel', () => clearStaffCall(call, 'Staff call cancelled'));
+        call.on('reject', () => clearStaffCall(call, 'Staff call rejected'));
+        call.on('error', error => clearStaffCall(call, 'Staff call error: ' + error.message));
+        return true;
+      } catch (error) {
+        console.warn('Staff connection failed:', error);
+        staffCallStatus.textContent = 'Staff connection failed: ' + error.message;
+        if (device && staffDevice === device) clearStaffCall(null, 'Staff connection failed: ' + error.message);
+        button.disabled = false;
+        button.textContent = 'Connect to patient';
+        return false;
+      } finally {
+        connectingStaff = false;
+      }
+    }
+
+    function syncStaffCallWithPatient(active, completed) {
+      if (!activeStaffCall || !activePatientSid) return;
+      const present = active.some(item => item.call_id === activePatientSid);
+      const finished = completed.some(item => item.call_id === activePatientSid);
+      // Two consecutive API polls avoid treating one transient response as hangup.
+      missingPatientPolls = (present && !finished) ? 0 : missingPatientPolls + 1;
+      if (missingPatientPolls >= 2) {
+        const call = activeStaffCall;
+        try { call.disconnect(); } finally { clearStaffCall(call, 'Patient call ended — ready for next call'); }
+      }
+    }
+    const liveContainer = document.getElementById("active-records");
+    const completedContainer = document.getElementById("completed-records");
+    const connection = document.getElementById("connection");
+    const attention = document.getElementById("attention");
+    const attentionTitle = document.getElementById("attention-title");
+    const attentionDescription = document.getElementById("attention-description");
+    const attentionView = document.getElementById("attention-view");
+    const attentionDismiss = document.getElementById("attention-dismiss");
+    let knownCompletedIds = new Set();
+    let newCompletedIds = new Set();
+    let initialized = false;
+    let latestActive = [];
+    let latestCompleted = [];
+    const handoffOverlay = document.getElementById('handoff-overlay');
+    const handoffDialog = document.getElementById('handoff-dialog');
+    const handoffAnswer = document.getElementById('handoff-answer');
+    const handoffLater = document.getElementById('handoff-later');
+    const handoffStatus = document.getElementById('handoff-modal-status');
+    let visibleHandoffId = null;
+    let dismissedHandoffIds = new Set();
+    let handoffConnecting = false;
+    function setHandoffVisible(visible) {
+      if (visible === !handoffOverlay.hidden) return;
+      handoffOverlay.hidden = !visible;
+      if (visible) handoffDialog.focus();
+    }
+    function refreshHandoffModal(active) {
+      const waiting = active.filter(item => item.stage === 'Waiting for staff' && item.call_id);
+      const available = waiting.find(item => !dismissedHandoffIds.has(item.call_id));
+      if (!available) {
+        if (!handoffConnecting) { setHandoffVisible(false); visibleHandoffId = null; }
+        return;
+      }
+      // Do not reopen on every 3s refresh or replace a live connection attempt.
+      if (handoffConnecting || activeStaffCall) return;
+      visibleHandoffId = available.call_id;
+      document.getElementById('handoff-name').textContent = available.fictional_name || 'Not yet collected';
+      document.getElementById('handoff-language').textContent =
+        ({en:'English', es:'Spanish', ja:'Japanese', vi:'Vietnamese'})[available.language] || available.language || 'Unknown';
+      document.getElementById('handoff-reason').textContent = available.request_summary || 'Staff assistance requested';
+      document.getElementById('handoff-time').textContent = available.preferred_time || 'Not specified';
+      handoffStatus.textContent = waiting.length > 1 ? `${waiting.length} callers waiting; showing the first.` : '';
+      handoffAnswer.disabled = false;
+      handoffAnswer.textContent = 'Connect to patient';
+      setHandoffVisible(true);
+    }
+    handoffLater.addEventListener('click', () => {
+      if (visibleHandoffId) dismissedHandoffIds.add(visibleHandoffId);
+      setHandoffVisible(false);
+    });
+    handoffAnswer.addEventListener('click', async () => {
+      if (!visibleHandoffId || handoffConnecting) return;
+      const callId = visibleHandoffId;
+      if (activeStaffCall || connectingStaff) {
+        handoffStatus.textContent = 'Staff already on a call.';
+        return;
+      }
+      handoffConnecting = true;
+      try {
+        const connected = await connectToPatient(callId, handoffAnswer);
+        if (connected) {
+          dismissedHandoffIds.add(callId);
+          setHandoffVisible(false);
+        } else {
+          handoffStatus.textContent = 'Unable to connect. Check call state and try again.';
+        }
+      } finally {
+        handoffConnecting = false;
+      }
+    });
+
+
+    // Old Step 1 records have no call_id, so use their existing data as a stable fallback key.
+    function recordKey(item) {
+      return item.call_id || [item.created_utc, item.fictional_name, item.request_summary].join("|");
+    }
+
+    function showAttention(active, completed) {
+      // The server keeps unfinished calls for up to 15 minutes even after a dropped call.
+      // Do not label an old unfinished record as a confirmed live telephone connection.
+      const fresh = active.filter(item => {
+        const updated = Date.parse(item.updated_utc);
+        return Number.isFinite(updated) && (Date.now() - updated) <= 120000;
+      });
+      if (fresh.length > 0) {
+        attention.hidden = false;
+        attention.classList.remove("review");
+        attentionTitle.textContent = fresh.length === 1
+          ? "NEW CALL — Intake in progress"
+          : `INCOMING CALLS — ${fresh.length} recent intakes`;
+        const first = fresh[0];
+        const details = [first.stage || "Receiving call"];
+        if (first.request_summary) details.push(first.request_summary);
+        else details.push("Waiting for caller's answer");
+        if (newCompletedIds.size) details.push(`${newCompletedIds.size} newly saved intake(s)`);
+        attentionDescription.textContent = details.join(" · ");
+        attentionView.textContent = "View current intake";
+        attentionDismiss.hidden = true;
+        attentionView.dataset.target = "live-heading";
+        document.title = `● ${fresh.length} incoming intake(s) | Carevo`;
+      } else if (newCompletedIds.size > 0) {
+        attention.hidden = false;
+        attention.classList.add("review");
+        attentionTitle.textContent = `${newCompletedIds.size} new intake record(s) ready for staff review`;
+        attentionDescription.textContent = "Call information has been saved. Select View records to read it. This is not a confirmed booking.";
+        attentionView.textContent = "View new records";
+        attentionDismiss.hidden = false;
+        attentionView.dataset.target = "completed-heading";
+        document.title = `● ${newCompletedIds.size} new record(s) | Carevo`;
+      } else if (active.length > 0) {
+        attention.hidden = false;
+        attention.classList.add("review");
+        attentionTitle.textContent = `${active.length} unfinished intake(s) — check status`;
+        attentionDescription.textContent = "No recent update from the caller. This may be an interrupted call, not a live connection.";
+        attentionView.textContent = "View unfinished intakes";
+        attentionDismiss.hidden = true;
+        attentionView.dataset.target = "live-heading";
+        document.title = `● ${active.length} unfinished intake(s) | Carevo`;
+      } else {
+        attention.hidden = true;
+        document.title = "Carevo | Staff Dashboard";
+      }
+    }
+
+    attentionView.addEventListener("click", () => {
+      const target = document.getElementById(attentionView.dataset.target);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    attentionDismiss.addEventListener("click", () => {
+      // Dismiss only the browser alert; never change the actual reception record.
+      newCompletedIds.clear();
+      showAttention(latestActive, latestCompleted);
+      renderCards(completedContainer, latestCompleted, false);
+    });
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text; // Do not insert caller-provided text as HTML.
+      return node;
+    }
+
+    function detail(container, label, value) {
+      const field = element("div");
+      field.append(element("div", "label", label));
+      field.append(element("div", "value", value || "Not yet collected"));
+      container.append(field);
+    }
+
+    function dateLabel(value) {
+      return value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleString() : "Unknown";
+    }
+
+    function renderCards(container, items, isActive) {
+      container.replaceChildren();
+      if (!items.length) {
+        container.append(element("div", "empty", isActive
+          ? "No active intake calls. Start a fictional test call to see progress here."
+          : "No completed requests yet."));
+        return;
+      }
+      for (const item of items) {
+        const card = element("article", isActive ? "card active"
+          : (newCompletedIds.has(recordKey(item)) ? "card new" : "card"));
+        const head = element("div", "card-head");
+        head.append(element("div", "name", item.fictional_name || (isActive ? "Incoming caller" : "Unnamed caller")));
+        head.append(element("div", isActive ? "status active" : "status",
+          isActive ? (item.stage || "In progress") : (item.status || "Staff review")));
+        card.append(head);
+        const details = element("div", "details");
+        detail(details, isActive ? "Call started" : "Received", dateLabel(item.created_utc));
+        detail(details, "Language", ({ en: "English", es: "Spanish", ja: "Japanese", vi: "Vietnamese" })[item.language] || item.language);
+        if (item.preferred_time) detail(details, "Preferred appointment time", item.preferred_time);
+        card.append(details);
+        const summary = element("div", "summary");
+        summary.append(element("div", "label", "Patient statement / reason for call"));
+        summary.append(element("div", "value", item.request_summary || "Waiting for caller's answer…"));
+        if (item.intent && item.intent !== "PENDING") {
+          summary.append(element("div", "label", "Gemini intent classification"));
+          summary.append(element("div", "value", item.intent));
+        }
+        card.append(summary);
+        if (isActive && item.stage === 'Waiting for staff') {
+          const connect = element('button', '', 'Connect to patient');
+          connect.type = 'button';
+          connect.className = 'connect-button';
+          connect.addEventListener('click', () => connectToPatient(item.call_id, connect));
+          card.append(connect);
+        }
+        container.append(card);
+      }
+    }
+
+    async function refresh() {
+      try {
+        const response = await fetch("/api/requests", { cache: "no-store" });
+        if (!response.ok) throw new Error("Unable to load intake records");
+        const data = await response.json();
+        const active = data.active || [];
+        const completed = data.completed || [];
+        // On the first load, show any ongoing call prominently without marking old records as new.
+        const completedIds = new Set(completed.map(recordKey));
+        if (initialized) {
+          for (const id of completedIds) {
+            if (!knownCompletedIds.has(id)) newCompletedIds.add(id);
+          }
+        }
+        knownCompletedIds = completedIds;
+        initialized = true;
+        latestActive = active;
+        latestCompleted = completed;
+        showAttention(active, completed);
+        syncStaffCallWithPatient(active, completed);
+        refreshHandoffModal(active);
+        document.getElementById("active-count").textContent = String(active.length);
+        document.getElementById("completed-count").textContent = String(completed.length);
+        renderCards(liveContainer, active, true);
+        renderCards(completedContainer, completed, false);
+        connection.textContent = "● Connected · Auto refresh on";
+        connection.style.color = "";
+        connection.style.background = "";
+      } catch (error) {
+        connection.textContent = "● Cannot load records";
+        connection.style.color = "#b42318";
+        connection.style.background = "#fff1f0";
+        // Do not silently clear an active alert when the dashboard loses its data connection.
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

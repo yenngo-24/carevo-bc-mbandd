@@ -1,0 +1,95 @@
+{
+  "clinic_name": "Maple Grove Family Clinic",
+  "source_website": "",
+  "knowledge_type": "fictional_demo_clinic",
+  "faq": [
+    {
+      "id": "hours",
+      "topic": "opening hours, office hours, closing time, weekend availability",
+      "answer_en": "Our office is open Monday through Friday, from 8 AM to 5 PM. We are closed on weekends.",
+      "answer_es": "Abrimos de lunes a viernes, de ocho de la mañana a cinco de la tarde. Cerramos los fines de semana.",
+      "answer_ja": "当院の診療時間は月曜日から金曜日の午前8時から午後5時までです。土日は休診です。",
+      "answer_vi": "Phòng khám mở cửa từ thứ Hai đến thứ Sáu, từ 8 giờ sáng đến 5 giờ chiều. Cuối tuần phòng khám đóng cửa."
+    },
+    {
+      "id": "location",
+      "topic": "clinic address, directions, where the office is located",
+      "answer_en": "Maple Grove Family Clinic is located at 125 Demo Plaza, Cambridge, Massachusetts.",
+      "answer_es": "Maple Grove Family Clinic está ubicada en 125 Demo Plaza, Cambridge, Massachusetts.",
+      "answer_ja": "メープルグローブ・ファミリークリニックは、マサチューセッツ州ケンブリッジのデモプラザ125番地にあります。",
+      "answer_vi": "Phòng khám Maple Grove Family Clinic nằm tại số 125 Demo Plaza, Cambridge, Massachusetts."
+    },
+    {
+      "id": "parking",
+      "topic": "parking availability and parking cost",
+      "answer_en": "Free patient parking is available in the lot next to the clinic.",
+      "answer_es": "Hay estacionamiento gratuito para pacientes en el estacionamiento junto a la clínica.",
+      "answer_ja": "クリニックの隣に、患者様用の無料駐車場があります。",
+      "answer_vi": "Có bãi đỗ xe miễn phí dành cho bệnh nhân ngay cạnh phòng khám."
+    },
+    {
+      "id": "walkins",
+      "topic": "walk-in visits, appointments required, same-day visits",
+      "answer_en": "Appointments are recommended. Same-day visits may be available, depending on the schedule. Our staff can confirm availability.",
+      "answer_es": "Recomendamos hacer una cita. Es posible que haya consultas el mismo día, según la disponibilidad. Nuestro personal puede confirmarla.",
+      "answer_ja": "事前予約をおすすめしています。当日の診察は空き状況によって可能な場合があります。詳しくはスタッフが確認いたします。",
+      "answer_vi": "Chúng tôi khuyến khích đặt lịch trước. Có thể khám trong ngày tùy theo lịch trống. Nhân viên sẽ xác nhận tình trạng còn chỗ."
+    },
+    {
+      "id": "insurance",
+      "topic": "accepted insurance plans, coverage, insurance card",
+      "answer_en": "For this clinic, we list Blue Cross Blue Shield, Aetna, and Cigna among accepted insurers. Coverage depends on your specific plan, and staff will verify it.",
+      "answer_es": "Esta clínica incluye Blue Cross Blue Shield, Aetna y Cigna entre las aseguradoras aceptadas. La cobertura depende de su plan y el personal la verificará.",
+      "answer_ja": "当院で対応している保険会社には、ブルークロス・ブルーシールド、エトナ、シグナがあります。適用範囲は保険プランによって異なるため、スタッフが確認します。",
+      "answer_vi": "Phòng khám có tiếp nhận một số chương trình bảo hiểm của Blue Cross Blue Shield, Aetna và Cigna. Phạm vi chi trả phụ thuộc vào gói bảo hiểm cụ thể, và nhân viên sẽ kiểm tra."
+    },
+    {
+      "id": "services",
+      "topic": "services, primary care, annual physical, vaccinations, routine checkup",
+      "answer_en": "We provide family primary care, annual checkups, routine vaccinations, and follow-up visits.",
+      "answer_es": "Ofrecemos atención primaria familiar, chequeos anuales, vacunas de rutina y consultas de seguimiento.",
+      "answer_ja": "当院では、家庭医療、年次健康診断、定期予防接種、再診などに対応しています。",
+      "answer_vi": "Chúng tôi cung cấp dịch vụ chăm sóc ban đầu cho gia đình, khám sức khỏe hằng năm, tiêm chủng định kỳ và tái khám."
+    },
+    {
+      "id": "newpatients",
+      "topic": "new patient registration, taking new patients",
+      "answer_en": "Yes, we are accepting new patients. Our staff can explain the registration process and confirm appointment availability.",
+      "answer_es": "Sí, aceptamos pacientes nuevos. Nuestro personal puede explicar el registro y confirmar la disponibilidad de citas.",
+      "answer_ja": "はい、新規患者様を受け付けています。登録方法と予約の空き状況はスタッフがご案内します。",
+      "answer_vi": "Có, chúng tôi đang tiếp nhận bệnh nhân mới. Nhân viên sẽ hướng dẫn đăng ký và xác nhận lịch hẹn còn trống."
+    },
+    {
+      "id": "telehealth",
+      "topic": "virtual visits, video visits, telemedicine",
+      "answer_en": "Video visits are available for certain types of appointments. Staff can confirm whether a virtual visit is appropriate for your request.",
+      "answer_es": "Ofrecemos videoconsultas para ciertos tipos de citas. El personal puede confirmar si una visita virtual corresponde a su solicitud.",
+      "answer_ja": "一部の診療ではオンライン診療を利用できます。ご希望の診療に対応しているかはスタッフが確認します。",
+      "answer_vi": "Một số loại lịch hẹn có thể thực hiện qua video. Nhân viên sẽ xác nhận liệu khám từ xa có phù hợp với yêu cầu của quý vị hay không."
+    },
+    {
+      "id": "arrival",
+      "topic": "how early to arrive, appointment check in",
+      "answer_en": "Please arrive 15 minutes before your scheduled appointment and bring your insurance card and a photo ID.",
+      "answer_es": "Por favor, llegue quince minutos antes de su cita y traiga su tarjeta de seguro y una identificación con foto.",
+      "answer_ja": "ご予約の15分前までにお越しください。保険証と写真付き身分証明書をお持ちください。",
+      "answer_vi": "Vui lòng đến trước giờ hẹn 15 phút và mang theo thẻ bảo hiểm cùng giấy tờ tùy thân có ảnh."
+    },
+    {
+      "id": "prescriptions",
+      "topic": "prescription refill policy, medication renewal process",
+      "answer_en": "For prescription refill requests, please contact the clinic staff. The AI receptionist cannot approve or renew prescriptions.",
+      "answer_es": "Para solicitar renovación de recetas, comuníquese con el personal de la clínica. El asistente de inteligencia artificial no puede aprobar ni renovar recetas.",
+      "answer_ja": "処方薬の更新をご希望の場合は、クリニックのスタッフにご連絡ください。AI受付では処方や更新の承認はできません。",
+      "answer_vi": "Nếu muốn gia hạn đơn thuốc, vui lòng liên hệ nhân viên phòng khám. Trợ lý AI không thể phê duyệt hoặc gia hạn đơn thuốc."
+    },
+    {
+      "id": "emergency",
+      "topic": "emergency care, urgent symptoms, emergency department",
+      "answer_en": "This office is not an emergency department. For an immediate medical emergency in the United States, call 911.",
+      "answer_es": "Esta clínica no es un departamento de emergencias. Si tiene una emergencia médica inmediata en Estados Unidos, llame al 911.",
+      "answer_ja": "当院は救急外来ではありません。米国内で直ちに対応が必要な緊急事態の場合は、911に電話してください。",
+      "answer_vi": "Phòng khám này không phải khoa cấp cứu. Nếu đang gặp tình trạng cấp cứu y tế khẩn cấp tại Hoa Kỳ, hãy gọi 911."
+    }
+  ]
+}
